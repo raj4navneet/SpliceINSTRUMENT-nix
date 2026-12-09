@@ -31,12 +31,12 @@ Pure declarative Nix packaging, patched Wine-WinRT 11.0 runtime, and Linux DAW/y
 
 ### Standalone Synthesizer
 ```bash
-nix run "git+ssh://git@github.com/raj4navneet/SpliceINSTRUMENT-nix.git"
+nix run "github:raj4navneet/SpliceINSTRUMENT-nix"
 ```
 
 ### Launch REAPER (or any Linux DAW) with Splice INSTRUMENT VST3 Fixes
 ```bash
-nix run "git+ssh://git@github.com/raj4navneet/SpliceINSTRUMENT-nix.git#splice-instrument-daw" -- reaper
+nix run "github:raj4navneet/SpliceINSTRUMENT-nix#splice-instrument-daw" -- reaper
 ```
 
 Or, once `pkgs.SpliceINSTRUMENT` is installed in your NixOS environment:
@@ -51,7 +51,7 @@ splice-instrument-daw reaper
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     affinity-nix.url = "github:mrshmllow/affinity-nix";
     splice-instrument-nix = {
-      url = "git+ssh://git@github.com/raj4navneet/SpliceINSTRUMENT-nix.git";
+      url = "github:raj4navneet/SpliceINSTRUMENT-nix";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.wine-winrt-src.follows = "affinity-nix";
     };
