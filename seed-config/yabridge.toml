@@ -1,0 +1,14 @@
+# -----------------------------------------------------------------------------
+# Configuration: seed-config/yabridge.toml
+# Purpose: Declarative yabridge overrides for Splice INSTRUMENT VST3 stability
+#          and 1:1 WebView2 pointer hit-testing under Linux DAWs (e.g. REAPER).
+# Issue Reference: http://localhost:3000/agy/nixos-config/issues/31
+# -----------------------------------------------------------------------------
+
+["*"]
+# Prevent Chromium WebView2 helper processes from holding stdio pipes open
+# during IPlugView::removed() teardown.
+disable_pipes = true
+
+# Prevent host DPI scaling offsets on embedded Win32/WebView2 child windows.
+editor_disable_host_scaling = true
