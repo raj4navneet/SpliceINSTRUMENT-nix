@@ -90,8 +90,17 @@ synchronize_webview2_registry_policy() {
   fi
 }
 
+heal_common_ir_database() {
+  local common_ir_db="${WINEPREFIX}/drive_c/users/$(whoami)/Splice/INSTRUMENT/INSTRUMENT Common/Samples/INSTRUMENT_Common_IR.db"
+  if [[ -f "$common_ir_db" && -w "$common_ir_db" ]] && command -v sqlite3 >/dev/null 2>&1; then
+    chmod 644 "$common_ir_db" 2>/dev/null || true
+    sqlite3 "$common_ir_db" "INSERT OR IGNORE INTO Files (ID, Container) VALUES (1608633, 1);" 2>/dev/null || true
+  fi
+}
+
 synchronize_patched_system_dlls
 synchronize_webview2_registry_policy
+heal_common_ir_database
 ensure_yabridge_configuration
 
 if [[ -n "$WINE_ROOT" ]]; then
@@ -112,6 +121,6 @@ export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="$WEBVIEW2_ARGS"
 export WINEDLLOVERRIDES="d3d11,dxgi=n,b;mscoree,mshtml=d"
 export WINEDEBUG="${WINEDEBUG:--all,fixme-all}"
 export PULSE_LATENCY_MSEC="${PULSE_LATENCY_MSEC:-10}"
-export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-128/48000}"
+export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-256/48000}"
 
 exec "$@"

@@ -95,7 +95,7 @@ stdenv.mkDerivation {
     makeWrapper "''${WRAPPER_ARGS[@]}"
 
     makeWrapper $out/share/splice-instruments/splice-instrument-daw.sh $out/bin/splice-instrument-daw \
-      --prefix PATH : ${lib.makeBinPath [ wine coreutils diffutils gnugrep ]} \
+      --prefix PATH : ${lib.makeBinPath [ wine coreutils diffutils gnugrep sqlite ]} \
       --set SPLICE_SHARE_DIR "$out/share/splice-instruments" \
       --set WINE_ROOT "${wine}"
 
