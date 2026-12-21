@@ -27,8 +27,11 @@ rec {
     (pkgs.writeText "webview2-regedit.reg" ''
       Windows Registry Editor Version 5.00
 
+      [HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments]
+      "*"="--no-sandbox --disable-gpu-sandbox --disable-direct-composition --use-gl=angle --use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu-rasterization --disable-features=RendererCodeIntegrity"
+
       [HKEY_CURRENT_USER\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments]
-      "*"="--no-sandbox --disable-gpu-sandbox --disable-features=RendererCodeIntegrity"
+      "*"="--no-sandbox --disable-gpu-sandbox --disable-direct-composition --use-gl=angle --use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu-rasterization --disable-features=RendererCodeIntegrity"
     '').outPath;
 
   dxvk =

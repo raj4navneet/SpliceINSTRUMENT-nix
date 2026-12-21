@@ -58,7 +58,40 @@ ensure_yabridge_configuration() {
   done
 }
 
+WEBVIEW2_ARGS="--no-sandbox --disable-gpu-sandbox --disable-direct-composition --use-gl=angle --use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu-rasterization --disable-features=RendererCodeIntegrity"
+
+synchronize_webview2_registry_policy() {
+  local webview2_reg="${SHARE_DIR}/registry-patches/03-webview2.reg"
+  local system_reg="${WINEPREFIX}/system.reg"
+  local user_reg="${WINEPREFIX}/user.reg"
+  if [[ -z "$WINE_ROOT" || ! -f "$webview2_reg" || ! -f "$system_reg" || ! -f "$user_reg" ]]; then
+    return 0
+  fi
+  if [[ ! -w "$system_reg" || ! -w "$user_reg" ]]; then
+    return 0
+  fi
+
+  local needs_sync=0
+  local reg_file
+  for reg_file in "$system_reg" "$user_reg"; do
+    if ! grep -A 3 -F 'WebView2\\AdditionalBrowserArguments]' "$reg_file" | grep -Fq -- "\"*\"=\"${WEBVIEW2_ARGS}\""; then
+      needs_sync=1
+      break
+    fi
+  done
+
+  if [[ "$needs_sync" -eq 1 && -x "${WINE_ROOT}/bin/wine" ]]; then
+    WINEPREFIX="$WINEPREFIX" \
+    WINESERVER="${WINE_ROOT}/bin/wineserver" \
+    WINELOADER="${WINE_ROOT}/bin/wine" \
+    WINEDLLPATH="${WINE_ROOT}/lib/wine" \
+    WINEDEBUG="-all,fixme-all" \
+    "${WINE_ROOT}/bin/wine" regedit /S "$webview2_reg" 2>/dev/null || true
+  fi
+}
+
 synchronize_patched_system_dlls
+synchronize_webview2_registry_policy
 ensure_yabridge_configuration
 
 if [[ -n "$WINE_ROOT" ]]; then
@@ -72,8 +105,12 @@ fi
 
 export NIX_PROFILES="${NIX_PROFILES:-/run/current-system/sw ${HOME}/.nix-profile}"
 export DXVK_CONFIG="dxgi.enableDummyCompositionSwapchain=True"
-export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--no-sandbox --disable-gpu-sandbox --disable-features=RendererCodeIntegrity"
+if [[ -z "${DXVK_FILTER_DEVICE_NAME:-}" ]] && grep -qs '^0x8086$' /sys/class/drm/card*/device/vendor 2>/dev/null; then
+  export DXVK_FILTER_DEVICE_NAME="Intel"
+fi
+export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="$WEBVIEW2_ARGS"
 export WINEDLLOVERRIDES="d3d11,dxgi=n,b;mscoree,mshtml=d"
+export WINEDEBUG="${WINEDEBUG:--all,fixme-all}"
 export PULSE_LATENCY_MSEC="${PULSE_LATENCY_MSEC:-10}"
 export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-128/48000}"
 

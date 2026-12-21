@@ -87,7 +87,10 @@ if [ -n "$WINE_ROOT" ]; then
 fi
 
 export DXVK_CONFIG="dxgi.enableDummyCompositionSwapchain=True"
-export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--no-sandbox --disable-gpu-sandbox --disable-features=RendererCodeIntegrity"
+if [ -z "${DXVK_FILTER_DEVICE_NAME:-}" ] && grep -qs '^0x8086$' /sys/class/drm/card*/device/vendor 2>/dev/null; then
+  export DXVK_FILTER_DEVICE_NAME="Intel"
+fi
+export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--no-sandbox --disable-gpu-sandbox --disable-direct-composition --use-gl=angle --use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu-rasterization --disable-features=RendererCodeIntegrity"
 
 export PULSE_SERVER="unix:/run/user/${UID_NUM}/pulse/native"
 export PULSE_LATENCY_MSEC="${PULSE_LATENCY_MSEC:-10}"

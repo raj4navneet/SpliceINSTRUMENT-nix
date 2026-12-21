@@ -15,6 +15,7 @@
   diffutils,
   sqlite,
   util-linux,
+  gnugrep,
   ...
 }:
 let
@@ -79,7 +80,7 @@ stdenv.mkDerivation {
 
     WRAPPER_ARGS=(
       $out/share/splice-instruments/splice-instrument.sh $out/bin/splice-instrument
-      --prefix PATH : ${lib.makeBinPath [ wine coreutils diffutils sqlite util-linux ]}
+      --prefix PATH : ${lib.makeBinPath [ wine coreutils diffutils gnugrep sqlite util-linux ]}
       --set SPLICE_SHARE_DIR "$out/share/splice-instruments"
       --set WINE_ROOT "${wine}"
       --set WINE_BIN "$WINE_EXEC"
@@ -94,7 +95,7 @@ stdenv.mkDerivation {
     makeWrapper "''${WRAPPER_ARGS[@]}"
 
     makeWrapper $out/share/splice-instruments/splice-instrument-daw.sh $out/bin/splice-instrument-daw \
-      --prefix PATH : ${lib.makeBinPath [ wine coreutils diffutils ]} \
+      --prefix PATH : ${lib.makeBinPath [ wine coreutils diffutils gnugrep ]} \
       --set SPLICE_SHARE_DIR "$out/share/splice-instruments" \
       --set WINE_ROOT "${wine}"
 
